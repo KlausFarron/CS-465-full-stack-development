@@ -24,6 +24,22 @@ const parsePrice = (value) => {
     return price;
 };
 
+// Function to check a trip price before saving it
+// Returns the price as a number, or null if it is not valid (e.g., "abc", " ", or -5)
+const checkTripPrice = (value) => {
+    // Checks prices sent as numbers (e.g., 799)
+    if (typeof value === 'number') {
+        // Rejects prices that are not real numbers or are negative
+        if (!Number.isFinite(value) || value < 0) {
+            return null;
+        }
+        return value;
+    }
+
+    // Checks prices sent as text the same way as search prices (e.g., "799.00")
+    return parsePrice(value);
+};
+
 // GET: /trips
 // Function to list all trips or only trips matching a keyword and/or price range
 // (e.g., /trips?keyword=reef&minPrice=1000&maxPrice=2000)
@@ -137,13 +153,19 @@ const tripsFindByCode = async (req, res) => {
 // Function to add a new trip to the database
 const tripsAddTrip = async (req, res) => {
     try {
+        // Checks the price before saving
+        const price = checkTripPrice(req.body.perPerson);
+        if (price === null) {
+            return res.status(400).json({ message: 'Price must be a positive number.' });
+        }
+
         const newTrip = new Trip({
             code: req.body.code,
             name: req.body.name,
             length: req.body.length,
             start: req.body.start,
             resort: req.body.resort,
-            perPerson: req.body.perPerson,
+            perPerson: price,
             image: req.body.image,
             description: req.body.description
         });
@@ -167,6 +189,12 @@ const tripsAddTrip = async (req, res) => {
 // Function to update a trip using its trip code
 const tripsUpdateTrip = async (req, res) => {
     try {
+        // Checks the price before saving
+        const price = checkTripPrice(req.body.perPerson);
+        if (price === null) {
+            return res.status(400).json({ message: 'Price must be a positive number.' });
+        }
+
         const trip = await Model
             .findOneAndUpdate(
                 { 'code': req.params.tripCode },
@@ -176,7 +204,7 @@ const tripsUpdateTrip = async (req, res) => {
                     length: req.body.length,
                     start: req.body.start,
                     resort: req.body.resort,
-                    perPerson: req.body.perPerson,
+                    perPerson: price,
                     image: req.body.image,
                     description: req.body.description
                 },
@@ -198,6 +226,11 @@ const tripsUpdateTrip = async (req, res) => {
         // Checks if the update is missing required information
         if (err.name === 'ValidationError') {
             return res.status(400).json({ message: 'Trip is missing required information.' });
+        }
+
+        // Checks if a value has the wrong type (e.g., start date is "abc")
+        if (err.name === 'CastError') {
+            return res.status(400).json({ message: 'Trip has invalid information.' });
         }
 
         // Returns an error if the database request fails
