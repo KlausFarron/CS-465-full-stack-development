@@ -9,8 +9,8 @@ const removeTestTrips = async () => {
     try {
         await mongoose.connect(dbURI);
 
-        // Removes only trips whose code starts with "TEST" (e.g., TEST1)
-        // Real trips (e.g., GALR210214) are not removed
+        // Removes only trips whose code starts with "TEST"
+        // Real trips are not removed
         const result = await Trip.deleteMany({ code: /^TEST/ });
         console.log('Removed ' + result.deletedCount + ' test trips.');
 

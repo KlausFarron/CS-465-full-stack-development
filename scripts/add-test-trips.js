@@ -16,7 +16,7 @@ const addTestTrips = async () => {
         const trips = [];
 
         for (let i = 1; i <= 10000; i++) {
-            // Gives each trip a price from 100 to 5000 (e.g., 100, 200, 300)
+            // Gives each trip a price from 100 to 5000
             // The prices repeat every 50 trips, so every test uses the same data
             const price = 100 + (i % 50) * 100;
 
@@ -26,7 +26,7 @@ const addTestTrips = async () => {
                 length: '4 nights / 5 days',
                 start: '2027-01-01',
                 resort: 'Test Resort',
-                perPerson: price + '.00',          // Stored as text like the real trips (e.g., "800.00")
+                perPerson: price + '.00',          // Stored as text like the real trips
                 image: 'reef1.jpg',
                 description: 'Test trip'
             });
