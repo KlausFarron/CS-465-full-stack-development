@@ -2,9 +2,9 @@
  <div *ngIf="isLoggedIn()">
     <button (click)="addTrip()" class="btn btn-info">Add Trip</button>
 </div>
-<!-- Search form for finding trips by keyword and price -->
+<!-- Search form for finding trips by keyword and price, and sorting by price -->
 <form *ngIf="searchForm && isLoggedIn()" [formGroup]="searchForm" (ngSubmit)="onSearch()" class="row g-2 align-items-end mt-3">
-    <div class="col-md-4">
+    <div class="col-md-3">
         <label>Search:</label>
         <input type="text" formControlName="keyword" maxlength="50"
             placeholder="Trip or resort name" class="form-control">
@@ -17,7 +17,15 @@
         <label>Max price:</label>
         <input type="number" formControlName="maxPrice" min="0" step="0.01" class="form-control">
     </div>
-    <div class="col-md-4">
+    <div class="col-md-2">
+        <label>Sort by:</label>
+        <select formControlName="sort" class="form-control">
+            <option value="">Default</option>
+            <option value="price_asc">Price: low to high</option>
+            <option value="price_desc">Price: high to low</option>
+        </select>
+    </div>
+    <div class="col-md-3">
         <button type="submit" class="btn btn-info">Search</button>
         <button type="button" *ngIf="isSearching" (click)="clearSearch()" class="btn btn-link">Clear</button>
     </div>

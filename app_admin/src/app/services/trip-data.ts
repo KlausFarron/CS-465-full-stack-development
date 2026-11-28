@@ -22,7 +22,7 @@ export class TripData {
 
   // Function to get all trips or trips matching a search
   // Empty search returns every trip
-  getTrips(keyword: string = '', minPrice: string = '', maxPrice: string = ''): Observable<Trip[]> {
+  getTrips(keyword: string = '', minPrice: string = '', maxPrice: string = '', sort: string = ''): Observable<Trip[]> {
     let params = new HttpParams();   // Search values added to the URL
 
     // Adds each search value only if the user filled it in
@@ -34,6 +34,9 @@ export class TripData {
     }
     if (maxPrice.trim() !== '') {
       params = params.set('maxPrice', maxPrice.trim());
+    }
+    if (sort !== '') {
+      params = params.set('sort', sort);   // sorting price_asc or price_desc
     }
 
     return this.http.get<Trip[]>(this.url, { params: params });

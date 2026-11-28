@@ -40,8 +40,8 @@ export class TripListing implements OnInit {
 
     // Function to get trips from the API
     // With no search values, it gets every trip
-    private getStuff(keyword: string = '', minPrice: string = '', maxPrice: string = ''): void {
-    this.tripDataService.getTrips(keyword, minPrice, maxPrice)
+    private getStuff(keyword: string = '', minPrice: string = '', maxPrice: string = '', sort: string = ''): void {
+    this.tripDataService.getTrips(keyword, minPrice, maxPrice, sort)
       .subscribe({
         next: (value: any) => {
           this.trips = value;
@@ -74,11 +74,12 @@ export class TripListing implements OnInit {
   ngOnInit(): void {
     console.log('ngOnInit');
 
-    // Creates the search form with three empty boxes
+    // Creates the search form with three empty boxes and a sort dropdown
     this.searchForm = this.formBuilder.group({
       keyword: [''],
       minPrice: [''],
-      maxPrice: ['']
+      maxPrice: [''],
+      sort: ['']
     });
 
     this.getStuff();
@@ -89,11 +90,13 @@ export class TripListing implements OnInit {
     let keyword = this.searchForm.value.keyword;
     let minPrice = this.searchForm.value.minPrice;
     let maxPrice = this.searchForm.value.maxPrice;
+    let sort = this.searchForm.value.sort;
 
     // Empty number boxes come back as null
     if (keyword === null) { keyword = ''; }
     if (minPrice === null) { minPrice = ''; }
     if (maxPrice === null) { maxPrice = ''; }
+    if (sort === null) { sort = ''; }
 
     // Number boxes come back as numbers
     keyword = String(keyword);
@@ -101,14 +104,14 @@ export class TripListing implements OnInit {
     maxPrice = String(maxPrice);
 
     // Checks if the user added variables search box
-    this.isSearching = keyword.trim() !== '' || minPrice.trim() !== '' || maxPrice.trim() !== '';
+    this.isSearching = keyword.trim() !== '' || minPrice.trim() !== '' || maxPrice.trim() !== '' || sort !== '';
 
-    this.getStuff(keyword, minPrice, maxPrice);
+    this.getStuff(keyword, minPrice, maxPrice, sort);
   }
 
   // Function to empty the search boxes and show all trips again
   public clearSearch(): void {
-    this.searchForm.reset({ keyword: '', minPrice: '', maxPrice: '' });
+    this.searchForm.reset({ keyword: '', minPrice: '', maxPrice: '', sort: '' });
     this.isSearching = false;
     this.getStuff();
   }
