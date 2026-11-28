@@ -100,13 +100,35 @@ const tripsList = async (req, res) => {
             return res.status(400).json({ message: 'Minimum price cannot be higher than maximum price.' });
         }
 
-        // Prices are stored as text (e.g., "799.00")
-        // $toDouble converts each price to a number before comparing
+        
+        // Prices are stored as numbers, so they are compared directly
         if (minPrice !== null) {
-            conditions.push({ $expr: { $gte: [{ $toDouble: '$perPerson' }, minPrice] } });
+            conditions.push({ perPerson: { $gte: minPrice } });   // Price is at least the minimum
         }
         if (maxPrice !== null) {
-            conditions.push({ $expr: { $lte: [{ $toDouble: '$perPerson' }, maxPrice] } });
+            conditions.push({ perPerson: { $lte: maxPrice } });   // Price is at most the maximum
+        }
+
+        // Sorting order
+        // Empty sort keeps the default order
+        let sortOrder = {};
+        const sort = req.query.sort;
+
+        // Checks if the user chose a sort order
+        // An empty sort box is ignored
+        if (sort !== undefined && sort !== '') {
+            // Lowest price first
+            if (sort === 'price_asc') {
+                sortOrder = { perPerson: 1 };
+            }
+            // Highest price first
+            else if (sort === 'price_desc') {
+                sortOrder = { perPerson: -1 };
+            }
+            // Rejects any other sort value
+            else {
+                return res.status(400).json({ message: 'Invalid sort option.' });
+            }
         }
 
         // Combines all conditions so trips must match every one
@@ -116,7 +138,7 @@ const tripsList = async (req, res) => {
         }
 
         // Gets matching trips from the database
-        const trips = await Model.find(filter).exec();
+        const trips = await Model.find(filter).sort(sortOrder).exec();   // Sorts the trips
         return res.status(200).json(trips);
 
     } catch (err) {
