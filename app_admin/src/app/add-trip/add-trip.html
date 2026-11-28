@@ -65,12 +65,15 @@
 
     <div class="form-group">
       <label>Per Person:</label>
-      <input type="text" formControlName="perPerson"
-        placeholder="Perperson" class="form-control"
+      <input type="number" formControlName="perPerson" min="0" step="0.01"
+        placeholder="Price per person" class="form-control"
         [ngClass]="{ 'is-invalid': submitted && f['perPerson'].errors }">
       <div *ngIf="submitted && f['perPerson'].errors">
         <div *ngIf="f['perPerson'].errors?.['required']">
           Per Person is required
+        </div>
+        <div *ngIf="f['perPerson'].errors?.['min']">
+          Price cannot be negative
         </div>
       </div>
     </div>
