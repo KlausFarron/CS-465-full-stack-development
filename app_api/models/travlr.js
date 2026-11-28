@@ -7,7 +7,7 @@ const tripSchema = new mongoose.Schema({
     length: { type: String, required: true },
     start: { type: Date, required: true },
     resort: { type: String, required: true },
-    perPerson: { type: Number, required: true, min: 0 },   // Stored as a number and rejects negative prices
+    perPerson: { type: Number, required: true, min: 0, index: true },   // Stored as a number and rejects negative prices
     image: { type: String, required: true },
     description: { type: String, required: true }
 });
