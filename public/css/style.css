@@ -335,6 +335,15 @@ hr {
 	border: 1px solid #2c9688;
 	margin-left: 15px;
 }
+#sites .rate {
+	color: #316e66;
+	display: inline-block;
+	font: 16px/35px "Times New Roman", Times, serif;
+	height: 35px;
+	border: 1px solid #5a4535;
+	padding: 0 15px;
+	margin-bottom: 10px;
+}
 /** News **/
 #news {
 	display: inline-block;

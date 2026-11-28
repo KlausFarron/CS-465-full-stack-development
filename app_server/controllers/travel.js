@@ -7,7 +7,7 @@ const options = {
 };
 
 // Search boxes on the travel page form
-const searchFields = ['keyword', 'minPrice', 'maxPrice'];
+const searchFields = ['keyword', 'minPrice', 'maxPrice', 'sort'];
 
 /* GET travel view */
 // Function to display all trips or only trips matching the search
@@ -27,6 +27,10 @@ const travel = async function (req, res, next) {
             isSearching = true;
         }
     }
+
+    // Remembers which sort option was chosen so the dropdown shows it again
+    search.sortAsc = search.sort === 'price_asc';
+    search.sortDesc = search.sort === 'price_desc';
 
     try {
         // Sends the search to the API
@@ -48,9 +52,15 @@ const travel = async function (req, res, next) {
                 message = 'No trips exist in our database!';
             }
         }
+        
         // Trips were found
         else {
             trips = json;
+
+            // Formats each price for the page
+            for (const trip of trips) {
+                trip.displayPrice = trip.perPerson.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+            }
         }
 
         res.render('travel', {
