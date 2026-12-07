@@ -25,19 +25,32 @@ const parsePrice = (value) => {
 };
 
 // Function to check a trip price before saving it
-// Returns the price as a number, or null if it is not valid (e.g., "abc", " ", or -5)
+// Returns the price as a number, or null if it is not valid (e.g., "abc", " ", -5, or 799.99)
 const checkTripPrice = (value) => {
+    let price;
+
     // Checks prices sent as numbers (e.g., 799)
     if (typeof value === 'number') {
         // Rejects prices that are not real numbers or are negative
         if (!Number.isFinite(value) || value < 0) {
             return null;
         }
-        return value;
+        price = value;
+    }
+    // Checks prices sent as text the same way as search prices (e.g., "799.00")
+    else {
+        price = parsePrice(value);
+        if (price === null) {
+            return null;
+        }
     }
 
-    // Checks prices sent as text the same way as search prices (e.g., "799.00")
-    return parsePrice(value);
+    // Rejects prices with cents so prices are stored as whole dollars (e.g., 799.99)
+    if (!Number.isInteger(price)) {
+        return null;
+    }
+
+    return price;
 };
 
 // GET: /trips
@@ -178,7 +191,7 @@ const tripsAddTrip = async (req, res) => {
         // Checks the price before saving
         const price = checkTripPrice(req.body.perPerson);
         if (price === null) {
-            return res.status(400).json({ message: 'Price must be a positive number.' });
+            return res.status(400).json({ message: 'Price must be a whole dollar amount of 0 or more.' });
         }
 
         const newTrip = new Trip({
@@ -214,7 +227,7 @@ const tripsUpdateTrip = async (req, res) => {
         // Checks the price before saving
         const price = checkTripPrice(req.body.perPerson);
         if (price === null) {
-            return res.status(400).json({ message: 'Price must be a positive number.' });
+            return res.status(400).json({ message: 'Price must be a whole dollar amount of 0 or more.' });
         }
 
         const trip = await Model
